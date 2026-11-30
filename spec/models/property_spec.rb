@@ -1,26 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Property, type: :model do
-  let(:user) do
-    User.new(
-      email: "test@example.com",
-      password: "password123"
-    )
-  end
-
-  let(:search) do
-    Search.new(
-      name: "Apartment search",
-      user: user
-    )
-  end
-
-  subject(:property) do
-    Property.new(
-      title: "Apartment in Manchester",
-      search: search
-    )
-  end
+  subject(:property) { build(:property) }
 
   describe "validations" do
     it "is valid with valid attributes" do
@@ -130,30 +111,16 @@ RSpec.describe Property, type: :model do
   end
 
   describe "#viewed?" do
-    let(:user) do
-      User.create!(
-        email: "test@example.com",
-        password: "password123"
-      )
-    end
+    let(:user) { create(:user) }
 
-    let(:search) do
-      Search.create!(
-        name: "Apartment search",
-        user: user
-      )
-    end
+    let(:search) { create(:search, user: user) }
 
-    subject(:property) do
-      Property.create!(
-        title: "Apartment in Manchester",
-        search: search
-      )
-    end
+    subject(:property) { create(:property, search: search) }
 
     context "when a 'viewed' event exists" do
       it "returns true" do
-        PropertyEvent.create!(
+        create(
+          :property_event,
           event_type: "viewed",
           property: property,
           creator: user
@@ -169,7 +136,8 @@ RSpec.describe Property, type: :model do
       end
 
       it "returns false when event_type is not 'viewed'" do
-        PropertyEvent.create!(
+        create(
+          :property_event,
           event_type: "other",
           property: property,
           creator: user
@@ -178,12 +146,14 @@ RSpec.describe Property, type: :model do
       end
 
       it "returns false when only another property has a viewed event" do
-        other_property = Property.create!(
+        other_property = create(
+          :property,
           title: "Other property",
           search: search
         )
 
-        PropertyEvent.create!(
+        create(
+          :property_event,
           event_type: "viewed",
           property: other_property,
           creator: user
@@ -195,24 +165,14 @@ RSpec.describe Property, type: :model do
   end
 
   describe ".by_priority" do
-    let(:user) do
-      User.create!(
-        email: "test@example.com",
-        password: "password123"
-      )
-    end
+    let(:user) { create(:user) }
 
-    let(:search) do
-      Search.create!(
-        name: "Apartment search",
-        user: user
-      )
-    end
+    let(:search) { create(:search, user: user) }
 
     context "when properties have different statuses" do
       let!(:closed_property) do
-        Property.create!(
-          title: "Closed apartment",
+        create(
+          :property,
           search: search,
           open: false,
           personal_priority: 1
@@ -220,8 +180,8 @@ RSpec.describe Property, type: :model do
       end
 
       let!(:open_property) do
-        Property.create!(
-          title: "Open apartment",
+        create(
+          :property,
           search: search,
           open: true,
           personal_priority: 3
@@ -236,22 +196,22 @@ RSpec.describe Property, type: :model do
     end
 
     it "sorts properties by personal priority in ascending order" do
-      property_3 = Property.create!(
-        title: "Property 3",
+      property_3 = create(
+        :property,
         search: search,
         open: true,
         personal_priority: 3
       )
 
-      property_1 = Property.create!(
-        title: "Property 1",
+      property_1 = create(
+        :property,
         search: search,
         open: true,
         personal_priority: 1
       )
 
-      property_2 = Property.create!(
-        title: "Property 2",
+      property_2 = create(
+        :property,
         search: search,
         open: true,
         personal_priority: 2
@@ -263,22 +223,22 @@ RSpec.describe Property, type: :model do
     end
 
     it "places properties without a priority last within the same status" do
-      property_without_priority = Property.create!(
-        title: "Property A",
+      property_without_priority = create(
+        :property,
         search: search,
         open: true,
         personal_priority: nil
       )
 
-      property_with_priority_2 = Property.create!(
-        title: "Property B",
+      property_with_priority_2 = create(
+        :property,
         search: search,
         open: true,
         personal_priority: 2
       )
 
-      property_with_priority_1 = Property.create!(
-        title: "Property C",
+      property_with_priority_1 = create(
+        :property,
         search: search,
         open: true,
         personal_priority: 1
@@ -296,30 +256,16 @@ RSpec.describe Property, type: :model do
 
   describe "associations" do
     include ActiveSupport::Testing::TimeHelpers
-    let(:user) do
-      User.create!(
-        email: "test@example.com",
-        password: "password123"
-      )
-    end
+    let(:user) { create(:user) }
 
-    let(:search) do
-      Search.create!(
-        name: "Apartment search",
-        user: user
-      )
-    end
+    let(:search) { create(:search, user: user) }
 
-    subject(:property) do
-      Property.create!(
-        title: "Property",
-        search: search
-      )
-    end
+    subject(:property) { create(:property, search: search) }
 
     describe "property_events" do
       let!(:property_event_1) do
-        PropertyEvent.create!(
+        create(
+          :property_event,
           event_type: "viewed",
           property: property,
           creator: user
@@ -327,7 +273,8 @@ RSpec.describe Property, type: :model do
       end
 
       let!(:property_event_2) do
-        PropertyEvent.create!(
+        create(
+          :property_event,
           event_type: "other",
           property: property,
           creator: user
@@ -341,7 +288,7 @@ RSpec.describe Property, type: :model do
 
     it "updates the search's updated_at timestamp when the property is updated" do
       property
-      before_update_timestamp = search.updated_at
+      before_update_timestamp = search.reload.updated_at
       travel 1.minute do
         property.update!(title: "New Title")
       end
