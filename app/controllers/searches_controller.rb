@@ -22,7 +22,7 @@ class SearchesController < ApplicationController
     if @search.save
       redirect_to searches_path, notice: "Search created successfully."
     else
-      @searches = current_user.searches
+      @searches = policy_scope(Search)
       render :index, status: :unprocessable_entity
     end
   end
@@ -32,7 +32,7 @@ class SearchesController < ApplicationController
     if @search.update(search_params)
       redirect_to searches_path, notice: "Search updated successfully."
     else
-      @searches = current_user.searches
+      @searches = policy_scope(Search)
       render :index, status: :unprocessable_entity
     end
   end
