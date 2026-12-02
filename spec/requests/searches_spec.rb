@@ -143,4 +143,79 @@ RSpec.describe "Searches", type: :request do
       end
     end
   end
+
+  describe "PATCH /searches/:id" do
+    let(:valid_params) do
+      { search: { name: "Updated search" } }
+    end
+
+    let(:invalid_params) do
+      { search: { name: "" } }
+    end
+
+    context "when the user is not authenticated" do
+      it "does not update the search and redirects to the sign-in page" do
+        owned_search
+
+        expect {
+          patch search_path(owned_search), params: valid_params
+        }.not_to change { owned_search.reload.name }
+
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context "when the user is authenticated" do
+      before do
+        sign_in user
+      end
+
+      context "when the user owns the search" do
+        it "updates the search with valid parameters" do
+          owned_search
+
+          expect {
+            patch search_path(owned_search), params: valid_params
+          }.to change { owned_search.reload.name }
+            .from(owned_search.name)
+            .to(valid_params[:search][:name])
+
+          expect(response).to redirect_to(searches_path)
+        end
+
+        it "does not update the search with invalid parameters" do
+          owned_search
+
+          expect {
+            patch search_path(owned_search), params: invalid_params
+          }.not_to change { owned_search.reload.name }
+
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+      end
+
+      context "when the user is a collaborator on the search" do
+        it "does not update the search and redirects to the root path" do
+          create(:search_permission, search: other_search, user: user)
+
+          expect {
+            patch search_path(other_search), params: valid_params
+          }.not_to change { other_search.reload.name }
+
+          expect(response).to redirect_to(root_path)
+        end
+      end
+
+      context "when the user has no access to the search" do
+        it "returns not found and does not update the search" do
+          other_search
+
+          expect {
+            patch search_path(other_search), params: valid_params
+          }.not_to change { other_search.reload.name }
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+    end
+  end
 end
