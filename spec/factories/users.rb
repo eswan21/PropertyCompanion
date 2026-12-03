@@ -6,5 +6,9 @@ FactoryBot.define do
     trait :confirmed do
       confirmed_at { Time.current }
     end
+
+    trait :google_oauth do
+      provider { "google_oauth2" }
+    end
   end
 end
