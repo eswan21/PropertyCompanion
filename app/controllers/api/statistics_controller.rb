@@ -23,9 +23,14 @@ module Api
     private
 
     def parsed_date
-      return if params[:date].blank?
+      date = params[:date]
+      return if date.nil? || date == ""
 
-      Date.iso8601(params[:date])
+      unless date.is_a?(String) && date.match?(/\A\d{4}-\d{2}-\d{2}\z/)
+        raise Date::Error, "Date must use YYYY-MM-DD"
+      end
+
+      Date.iso8601(date)
     end
 
     def filter_by_date(scope, date)

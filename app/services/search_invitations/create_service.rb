@@ -9,11 +9,31 @@ module SearchInvitations
     end
 
     def call
-      invitation = @search.search_invitations.build(
-        email: @email,
-        invited_by: @inviter,
-        expires_at: 7.days.from_now
-      )
+      invitation = @search.search_invitations.find_by(email: @email)
+
+      if invitation
+        if invitation.accepted?
+          invitation.errors.add(:base, "This invitation has already been accepted.")
+          return Result.new(false, invitation)
+        end
+
+        unless invitation.expired?
+          invitation.errors.add(:base, "A valid invitation has already been sent to this email.")
+          return Result.new(false, invitation)
+        end
+
+        invitation.assign_attributes(
+          invited_by: @inviter,
+          token: SecureRandom.urlsafe_base64(32),
+          expires_at: 7.days.from_now
+        )
+      else
+        invitation = @search.search_invitations.build(
+          email: @email,
+          invited_by: @inviter,
+          expires_at: 7.days.from_now
+        )
+      end
 
       return Result.new(false, invitation) unless invitation.save
 

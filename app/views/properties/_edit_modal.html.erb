@@ -1,4 +1,4 @@
-<div data-controller="modal">
+<div data-controller="modal" data-modal-open-value="<%= @property.errors.any? %>">
   <button type="button" data-action="click->modal#open" class="whitespace-nowrap flex items-center gap-3 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">
     <svg xmlns="http://www.w3.org/2000/svg"
         width="15"

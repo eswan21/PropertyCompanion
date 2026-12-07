@@ -1,4 +1,10 @@
 <%= form_with model: search, class: "flex items-center gap-3" do |f| %>
+  <% if search.errors.any? %>
+    <div class="w-full text-sm text-red-600">
+      <%= search.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
   <%= f.text_field :name,
         value: search.name,
         required: true,

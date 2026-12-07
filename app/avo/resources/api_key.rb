@@ -8,7 +8,6 @@ class Avo::Resources::ApiKey < Avo::BaseResource
   def fields
     field :id, as: :id
     field :name, as: :text
-    field :token_digest, as: :text
     field :active, as: :boolean
     field :last_used_at, as: :date_time
   end

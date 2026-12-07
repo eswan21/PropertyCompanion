@@ -35,7 +35,7 @@ module Api
 
       return if authorization.blank?
 
-      match = authorization.match(/\ABearer\s+(.+)\z/i)
+      match = authorization.match(/\ABearer\s+(\S+)\z/i)
       match&.captures&.first
     end
   end
