@@ -10,6 +10,7 @@ module PropertyCompanion
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
+    config.active_storage.draw_routes = false
 
     config.solid_queue.connects_to = { database: { writing: :queue } }
 

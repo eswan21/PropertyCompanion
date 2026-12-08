@@ -29,7 +29,9 @@ Rails.application.routes.draw do
         patch :toggle_status
       end
 
-      resources :property_events, only: [ :create ]
+      resources :property_events, only: [ :create ] do
+        resources :photos, only: [ :show ], controller: "property_event_photos"
+      end
     end
   end
 

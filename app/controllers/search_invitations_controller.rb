@@ -3,6 +3,8 @@ class SearchInvitationsController < ApplicationController
   before_action :set_search, only: [ :create ]
 
   def create
+    authorize @search, :share?
+
     result = SearchInvitations::CreateService.new(
       search: @search,
       inviter: current_user,
