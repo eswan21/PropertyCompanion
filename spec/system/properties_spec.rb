@@ -19,9 +19,8 @@ RSpec.describe "Property management", type: :system do
     visit search_path(search)
 
     modal = find(
-      '[data-controller="modal"][data-modal-ready="true"]',
-      text: "Add Property",
-      match: :first
+      '#search-actions [data-controller="modal"][data-modal-ready="true"]',
+      text: "Add Property"
     )
 
     within(modal) do
