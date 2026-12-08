@@ -18,14 +18,26 @@ RSpec.describe "Property management", type: :system do
   it "allows a user to add a property to a search" do
     visit search_path(search)
 
-    click_button "Add Property", match: :first
+    modal = find(
+      '[data-controller="modal"][data-modal-ready="true"]',
+      text: "Add Property",
+      match: :first
+    )
 
-    fill_in "property_title", with: "Manchester city apartment"
-    fill_in "Price / Month (£)", with: 1200
-    fill_in "Location / Area", with: "Manchester City Centre"
-    select "B", from: "Council Tax Band"
+    within(modal) do
+      click_button "Add Property"
 
-    click_button "Save Property"
+      expect(page).to have_css('[data-modal-target="window"]', visible: true)
+
+      within('[data-modal-target="window"]') do
+        fill_in "property_title", with: "Manchester city apartment"
+        fill_in "Price / Month (£)", with: 1200
+        fill_in "Location / Area", with: "Manchester City Centre"
+        select "B", from: "Council Tax Band"
+
+        click_button "Save Property"
+      end
+    end
 
     expect(page).to have_content("Manchester city apartment")
 
