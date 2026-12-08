@@ -130,9 +130,6 @@ RSpec.describe "Statistics API", type: :request do
       end
 
       it "returns the correct number of Google OAuth users" do
-        puts "Users before: #{User.count}"
-        pp User.pluck(:id, :email, :provider)
-
         create_list(:user, 3)
         create_list(:user, 2, :google_oauth)
 
