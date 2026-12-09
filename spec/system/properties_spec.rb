@@ -10,7 +10,7 @@ RSpec.describe "Property management", type: :system do
 
   it "allows a user to add a property to a search" do
     visit search_path(search)
-    
+
     modal = find(
       '#search-actions [data-controller="modal"][data-modal-ready="true"]',
       text: "Add Property"
