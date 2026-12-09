@@ -74,6 +74,10 @@ RSpec.configure do |config|
   config.include Devise::Test::IntegrationHelpers, type: :system
 
   config.before(type: :system) do
-    driven_by(ENV["SHOW_BROWSER"] == "1" ? :selenium_chrome : :selenium_chrome_headless)
+    browser = ENV["SHOW_BROWSER"] == "1" ? :chrome : :headless_chrome
+
+    driven_by(:selenium, using: browser) do |options|
+      options.add_preference("profile.password_manager_leak_detection", false)
+    end
   end
 end

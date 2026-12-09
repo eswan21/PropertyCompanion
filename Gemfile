@@ -61,6 +61,8 @@ group :development, :test do
   gem "rspec-rails", "~> 8.1.0"
 
   gem "factory_bot_rails"
+
+  gem "pry-rails"
 end
 
 group :development do
