@@ -34,7 +34,9 @@ RSpec.describe "Property management", type: :system do
         fill_in "Location / Area", with: "Manchester City Centre"
         select "B", from: "Council Tax Band"
 
-        click_button "Save Property"
+        save_button = find_button("Save Property")
+        save_button.scroll_to(:center)
+        save_button.click
       end
     end
 
