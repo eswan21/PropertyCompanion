@@ -10,13 +10,30 @@ RSpec.describe "Search management", type: :system do
   it "allows a user to create a new search" do
     visit searches_path
 
-    click_button "New Search"
+    modal = find(
+      '[data-controller="modal"][data-modal-ready="true"]',
+      text: "New Search"
+    )
 
-    expect(page).to have_content("Create New Search")
+    within(modal) do
+      click_button "New Search"
 
-    fill_in "Search Name", with: "London apartment search"
+      expect(page).to have_css(
+        '[data-modal-target="window"]',
+        visible: true
+      )
 
-    click_button "Create Search"
+      within('[data-modal-target="window"]') do
+        fill_in "Search Name", with: "London apartment search"
+
+        expect(page).to have_field(
+          "Search Name",
+          with: "London apartment search"
+        )
+
+        click_button "Create Search"
+      end
+    end
 
     expect(page).to have_content("London apartment search")
 
