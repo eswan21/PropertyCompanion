@@ -1,5 +1,7 @@
 # Property Companion
 
+[![CI](https://github.com/eswan21/PropertyCompanion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eswan21/PropertyCompanion/actions/workflows/ci.yml)
+
 Property Companion is a Ruby on Rails app for organising a rental search. Save listings from different sites, compare rent and council tax bands, and keep viewing notes and photos alongside each property. Share a search when you’re looking with someone else.
 
 ## What you can do
@@ -39,7 +41,14 @@ Property Companion is a Ruby on Rails app for organising a rental search. Save l
 
 ## Run locally
 
-You’ll need **Ruby 3.3.14**, Bundler, and PostgreSQL. Run the commands from the directory containing `Gemfile`.
+You’ll need **Ruby 3.3.14**, Bundler, **libvips** for Active Storage image processing, and PostgreSQL (local or via Docker).
+
+Install libvips with `brew install vips` on macOS or `sudo apt-get install libvips` on Debian or Ubuntu.
+
+```sh
+git clone https://github.com/eswan21/PropertyCompanion.git
+cd PropertyCompanion
+```
 
 If you already have a local PostgreSQL server, make sure your database user can create databases. For a fresh setup with Docker, start PostgreSQL 16 on a loopback port and use the following development credentials in the same terminal as Rails.
 
@@ -81,6 +90,34 @@ google_oauth2:
 
 Keep the development credentials key out of Git.
 
+## Testing
+
+The application includes 154 RSpec examples covering models, authorisation policies, HTTP endpoints, service objects, email delivery, background jobs and browser workflows.
+
+Tests use FactoryBot for test data and Capybara with Selenium for browser-based testing. The system specs use headless Chrome, so install Google Chrome to run the full suite.
+
+After local setup, run the following from the project directory. If you use Docker for PostgreSQL, set the same PostgreSQL environment variables in this terminal.
+
+```sh
+RAILS_ENV=test bin/rails db:test:prepare
+RAILS_ENV=test bin/rails tailwindcss:build
+bundle exec rspec
+```
+
+To run the suite without the browser tests:
+
+```sh
+bundle exec rspec --exclude-pattern "spec/system/**/*_spec.rb"
+```
+
+To run the full suite with eager loading enabled and a random execution order:
+
+```sh
+CI=true RAILS_ENV=test bundle exec rspec --order rand
+```
+
+GitHub Actions runs automated tests, RuboCop, Brakeman, Bundler Audit and Importmap Audit on pull requests and pushes to `main`.
+
 ## Try a shared search
 
 1. Sign up as an owner and create a search such as **Manchester two-bed rentals**. Add a listing with a monthly rent and a link.
@@ -90,7 +127,9 @@ Keep the development credentials key out of Git.
 
 ## Implementation
 
+- **Application structure.** A service object handles invitation creation and queues email delivery. A query object handles property filtering.
 - **Access control.** Pundit scopes searches to their owners and collaborators. Photo requests check the current search permissions before Rails streams the file from Active Storage.
 - **Collaboration.** Invitations expire after seven days. Solid Queue delivers invitation emails in the background.
 - **Google sign-in.** Linked accounts are looked up by provider and Google UID, so changing a Google email address does not break an existing link.
+- **Statistics API.** The API-key-protected `GET /api/statistics` endpoint returns JSON statistics and accepts an optional `date` filter in `YYYY-MM-DD` format.
 - **Stack.** Rails 8.1, PostgreSQL, Devise, Pundit, Hotwire (Turbo and Stimulus), Tailwind CSS, Active Storage, Solid Queue and Avo for administration.
