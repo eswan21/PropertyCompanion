@@ -13,6 +13,11 @@ class SearchesController < ApplicationController
       params: params
     ).call
     @property = @search.properties.build
+  rescue Properties::FilterQuery::InvalidFilter => error
+    @properties = @search.properties.by_priority
+    @property = @search.properties.build
+    flash.now[:alert] = error.message
+    response.status = :bad_request
   end
 
   def create
@@ -32,7 +37,9 @@ class SearchesController < ApplicationController
     if @search.update(search_params)
       redirect_to searches_path, notice: "Search updated successfully."
     else
-      @searches = policy_scope(Search)
+      @searches = policy_scope(Search).map do |search|
+        search.id == @search.id ? @search : search
+      end
       render :index, status: :unprocessable_entity
     end
   end

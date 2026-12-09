@@ -16,7 +16,7 @@ class PropertyEventsController < ApplicationController
               notice: "#{@property_event.event_type.humanize} event added successfully."
     else
       redirect_to redirect_path,
-                  alert: "Event could not be added."
+                  alert: @property_event.errors.full_messages.to_sentence
     end
   end
 

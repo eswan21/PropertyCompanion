@@ -15,13 +15,13 @@
 
     <div class="flex flex-wrap gap-2 border-t border-gray-200 pt-4">
       <% event.photos.each do |photo| %>
-        <% full_url = url_for(photo) %>
+        <% full_url = property_event_photo_path(event, photo) %>
 
         <button type="button"
                 data-action="click->event-gallery#show"
                 data-full-url="<%= full_url %>"
                 class="h-16 w-16 overflow-hidden rounded-lg border border-gray-200 cursor-pointer">
-          <%= image_tag photo,
+          <%= image_tag full_url,
                 class: "h-full w-full object-cover" %>
         </button>
       <% end %>

@@ -1,5 +1,11 @@
 module Properties
   class FilterQuery
+    class InvalidFilter < StandardError
+      def initialize(parameter)
+        super("Invalid value for the #{parameter.to_s.tr('_', ' ')} filter.")
+      end
+    end
+
     def initialize(scope:, params:)
       @scope = scope
       @params = params
@@ -32,39 +38,65 @@ module Properties
     end
 
     def filter_by_price(properties)
-      properties = properties.where("price_per_month >= ?", @params[:min_price]) if @params[:min_price].present?
-      properties = properties.where("price_per_month <= ?", @params[:max_price]) if @params[:max_price].present?
+      min_price = integer_filter(:min_price)
+      max_price = integer_filter(:max_price)
+
+      properties = properties.where("price_per_month >= ?", min_price) unless min_price.nil?
+      properties = properties.where("price_per_month <= ?", max_price) unless max_price.nil?
 
       properties
     end
 
     def filter_by_created_at(properties)
-      properties = properties.where("properties.created_at >= ?", Date.parse(@params[:created_from]).beginning_of_day) if @params[:created_from].present?
-      properties = properties.where("properties.created_at <= ?", Date.parse(@params[:created_to]).end_of_day) if @params[:created_to].present?
+      created_from = date_filter(:created_from)
+      created_to = date_filter(:created_to)
+
+      properties = properties.where("properties.created_at >= ?", created_from.beginning_of_day) unless created_from.nil?
+      properties = properties.where("properties.created_at <= ?", created_to.end_of_day) unless created_to.nil?
 
       properties
     end
 
     def filter_by_last_event_at(properties)
-      return properties if @params[:event_from].blank? && @params[:event_to].blank?
+      event_from = date_filter(:event_from)
+      event_to = date_filter(:event_to)
+      return properties if event_from.nil? && event_to.nil?
 
-      properties = properties.left_joins(:property_events)
+      latest_event_at = PropertyEvent
+        .where(PropertyEvent.arel_table[:property_id].eq(Property.arel_table[:id]))
+        .order(created_at: :desc, id: :desc)
+        .limit(1)
+        .select(:created_at)
 
-      if @params[:event_from].present?
-        properties = properties.where(
-          "property_events.created_at >= ?",
-          Date.parse(@params[:event_from]).beginning_of_day
-        )
-      end
+      properties = properties.where(
+        "(#{latest_event_at.to_sql}) >= ?",
+        event_from.beginning_of_day
+      ) unless event_from.nil?
 
-      if @params[:event_to].present?
-        properties = properties.where(
-          "property_events.created_at <= ?",
-          Date.parse(@params[:event_to]).end_of_day
-        )
-      end
+      properties = properties.where(
+        "(#{latest_event_at.to_sql}) <= ?",
+        event_to.end_of_day
+      ) unless event_to.nil?
 
-      properties.distinct
+      properties
+    end
+
+    def integer_filter(parameter)
+      value = @params[parameter]
+      return if value.nil? || value == ""
+
+      Integer(value.to_s, 10)
+    rescue ArgumentError
+      raise InvalidFilter, parameter
+    end
+
+    def date_filter(parameter)
+      value = @params[parameter]
+      return if value.nil? || value == ""
+
+      Date.iso8601(value.to_s)
+    rescue Date::Error
+      raise InvalidFilter, parameter
     end
   end
 end

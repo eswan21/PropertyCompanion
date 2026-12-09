@@ -93,7 +93,7 @@ RSpec.describe SearchInvitations::CreateService do
     end
 
     context "when the email already has an invitation for the same search" do
-      before do
+      let!(:existing_invitation) do
         create(:search_invitation,
           search: search,
           invited_by: inviter,
@@ -107,11 +107,15 @@ RSpec.describe SearchInvitations::CreateService do
         }.not_to change(SearchInvitation, :count)
       end
 
-      it "returns an unsuccessful result" do
+      it "returns an unsuccessful result with the existing invitation" do
         result = service.call
+
         expect(result.success?).to be false
-        expect(result.invitation).not_to be_persisted
-        expect(result.invitation.errors[:email]).to include("has already been taken")
+        expect(result.invitation).to eq(existing_invitation)
+        expect(result.invitation).to be_persisted
+
+        expect(result.invitation.errors[:base])
+          .to include("A valid invitation has already been sent to this email.")
       end
 
       it "does not send an invitation email" do

@@ -64,7 +64,7 @@
             </button>
           </div>
 
-           <%= render "filter_form", search: @search %>
+           <%= render "searches/filter_form", search: @search %>
         </div>
 
         <% if @properties.any? %>
@@ -110,7 +110,7 @@
                         </div>
 
                         <div class="ml-3 shrink-0">
-                          <% if property.url.present? %>
+                          <% if property.safe_listing_url? %>
                             <%= link_to property.url,
                                   target: "_blank",
                                   class: property.open? ?

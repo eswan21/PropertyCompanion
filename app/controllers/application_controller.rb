@@ -52,25 +52,38 @@ class ApplicationController < ActionController::Base
     return unless params[:invitation_token].present?
 
     session[:invitation_token] = params[:invitation_token]
+
+    invitation = accept_pending_invitation_for(current_user) if user_signed_in?
+    redirect_to search_path(invitation.search) if invitation
   end
 
   def accept_pending_invitation_for(user)
-    return unless session[:invitation_token].present?
+    token = session[:invitation_token]
+    return unless token.present?
 
-    invitation = SearchInvitation.find_by(token: session.delete(:invitation_token))
-    return unless invitation
+    invitation = SearchInvitation.find_by(token: token)
+    unless invitation
+      session.delete(:invitation_token)
+      flash[:alert] = "This invitation is no longer available. Ask the owner to send a new one."
+      return
+    end
 
     if invitation.expired?
-      flash[:alert] = "This invitation has expired."
+      session.delete(:invitation_token)
+      flash[:alert] = "This invitation has expired. Ask the owner to send a new one."
       return
     end
 
     if invitation.accepted?
+      session.delete(:invitation_token)
       flash[:notice] = "Invitation has already been accepted."
       return
     end
 
-    return unless invitation.email.casecmp?(user.email)
+    unless invitation.email.casecmp?(user.email)
+      flash[:alert] = "This invitation was sent to #{invitation.email}. Sign in with that email address."
+      return
+    end
 
     SearchPermission.find_or_create_by!(
       search: invitation.search,
@@ -78,6 +91,7 @@ class ApplicationController < ActionController::Base
     )
 
     invitation.update!(accepted_at: Time.current)
+    session.delete(:invitation_token)
 
     invitation
   end

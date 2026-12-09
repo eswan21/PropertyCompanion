@@ -14,7 +14,8 @@ class PropertiesController < ApplicationController
     if @property.save
       redirect_to @search, notice: "Property created successfully."
     else
-      render :new, status: :unprocessable_entity
+      @properties = @search.properties.by_priority
+      render "searches/show", status: :unprocessable_entity
     end
   end
 
@@ -24,7 +25,7 @@ class PropertiesController < ApplicationController
     if @property.update(property_params)
       redirect_to search_property_path(@search, @property), notice: "Property updated successfully."
     else
-      render :edit, status: :unprocessable_entity
+      render "properties/show", status: :unprocessable_entity
     end
   end
 

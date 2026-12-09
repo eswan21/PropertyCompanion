@@ -5,11 +5,12 @@
       <% hidden_count = event.photos.count - visible_photos.size %>
 
       <% visible_photos.each do |photo| %>
+        <% full_url = property_event_photo_path(event, photo) %>
         <button type="button"
                 data-action="click->event-gallery#open"
-                data-full-url="<%= url_for(photo) %>"
+                data-full-url="<%= full_url %>"
                 class="h-20 w-20 overflow-hidden rounded-lg border border-gray-200 cursor-pointer">
-          <%= image_tag photo,
+          <%= image_tag full_url,
                 class: "h-full w-full object-cover" %>
         </button>
       <% end %>
@@ -17,7 +18,7 @@
       <% if hidden_count.positive? %>
         <button type="button"
                 data-action="click->event-gallery#open"
-                data-full-url="<%= url_for(event.photos.first) %>"
+                data-full-url="<%= property_event_photo_path(event, visible_photos.first) %>"
                 class="flex h-20 w-20 items-center justify-center rounded-lg border border-gray-200 bg-gray-100 text-s font-semibold text-gray-700 hover:bg-gray-200 cursor-pointer">
 
           +<%= hidden_count %>
