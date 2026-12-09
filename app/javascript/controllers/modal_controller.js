@@ -6,6 +6,12 @@ export default class extends Controller {
 
   connect() {
     if (this.openValue) this.open()
+
+    this.element.dataset.modalReady = "true"
+  }
+
+  disconnect() {
+    delete this.element.dataset.modalReady
   }
 
   open() {

@@ -19,7 +19,7 @@
           </p>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div id="search-actions" class="flex items-center gap-3">
 
           <%= render "search_permissions/modal", search: @search %>
 
@@ -277,8 +277,6 @@
             <p class="text-gray-500 mb-6">
               Add your first property to this search.
             </p>
-
-            <%= render "properties/new_modal" %>
           </div>
         <% end %>
       </div>
