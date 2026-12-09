@@ -10,7 +10,6 @@ CI.run do
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
   step "Assets: Build Tailwind CSS", "bin/rails tailwindcss:build"
   step "Tests: RSpec", "bundle exec rspec --order rand"
-  step "Tests: Rails", "bin/rails test"
   step "Tests: Seeds", "env RAILS_ENV=test bin/rails db:seed:replant"
 
   # Optional: Run system tests

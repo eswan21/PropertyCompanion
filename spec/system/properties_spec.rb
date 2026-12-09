@@ -1,23 +1,16 @@
 require "rails_helper"
 
 RSpec.describe "Property management", type: :system do
-  include Warden::Test::Helpers
-
   let(:user) { create(:user, :confirmed) }
   let(:search) { create(:search, user: user) }
 
   before do
-    driven_by(:selenium_chrome_headless)
-    login_as(user, scope: :user)
-  end
-
-  after do
-    Warden.test_reset!
+    sign_in user
   end
 
   it "allows a user to add a property to a search" do
     visit search_path(search)
-
+    
     modal = find(
       '#search-actions [data-controller="modal"][data-modal-ready="true"]',
       text: "Add Property"

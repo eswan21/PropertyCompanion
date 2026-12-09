@@ -5,10 +5,6 @@ RSpec.describe "Authentication", type: :system do
     create(:user, :confirmed, password: "password123")
   end
 
-  before do
-    driven_by(:selenium_chrome_headless)
-  end
-
   it "allows a user to sign in with valid credentials" do
     visit new_user_session_path
 
